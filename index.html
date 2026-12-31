@@ -7,6 +7,95 @@
 <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Lora:ital@0;1&display=swap" rel="stylesheet">
 <style>
 
+.sisi:not(.sampul) {
+    color: #000000;
+}
+
+@media screen and (max-width: 600px) {
+
+    body {
+        width: 100%;
+        min-height: 100vh;
+        padding: 12px 4px;
+        gap: 16px;
+        overflow-x: hidden;
+    }
+
+    .wadah {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .buku {
+        width: 100%;
+        aspect-ratio: 3 / 2;
+    }
+
+    /* Menjaga buku tetap terlihat utuh di layar HP */
+    .buku.depan,
+    .buku.belakang {
+        transform: none;
+    }
+
+    .sisi {
+        padding: 2.5cqw;
+        gap: 1.5cqw;
+    }
+
+    .sisi:not(.sampul) h1,
+    .sisi:not(.sampul) h2,
+    .sisi:not(.sampul) p {
+        color: #000000;
+    }
+
+    h1 {
+        font-size: 6cqw;
+        line-height: 1.1;
+    }
+
+    h2 {
+        font-size: 5cqw;
+        line-height: 1.1;
+    }
+
+    p {
+        font-size: clamp(9px, 3cqw, 12px);
+        line-height: 1.4;
+        max-height: 65%;
+        overflow-y: auto;
+        overflow-wrap: break-word;
+    }
+
+    figure {
+        width: 78%;
+        flex-shrink: 1;
+    }
+
+    figure img,
+    .kosong {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+    }
+
+    nav {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    button {
+        font-size: 1.1rem;
+        padding: 8px 16px;
+    }
+
+    #namaLagu {
+        max-width: 95%;
+        overflow-wrap: break-word;
+    }
+}
+
 :root{
   --meja:#3b2418; --sampul:#6b4028; --kertas:#dcc3a0;
   --tinta:#3a2113; --selotip:#a87c55cc; --foto:#fbf5ea;
