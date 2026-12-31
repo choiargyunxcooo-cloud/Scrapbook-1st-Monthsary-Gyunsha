@@ -1,0 +1,164 @@
+ <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrapbook Monthsary Kita</title>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --meja:#3b2418; --sampul:#6b4028; --kertas:#dcc3a0;
+  --tinta:#3a2113; --selotip:#a87c55cc; --foto:#fbf5ea;
+}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  padding:16px;overflow-x:hidden;color:var(--tinta);font-family:Lora,Georgia,serif;
+  background:repeating-linear-gradient(90deg,#0000 0 90px,#0003 90px 93px),var(--meja)}
+.wadah{width:min(96vw,920px,130vh);container-type:inline-size}
+.buku{position:relative;width:100%;aspect-ratio:3/2;perspective:2400px;transition:transform .9s}
+.buku.depan{transform:translateX(-25%)} .buku.belakang{transform:translateX(25%)}
+.lembar{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left;
+  transform-style:preserve-3d;transition:transform .9s ease-in-out;cursor:pointer}
+.lembar.balik{transform:rotateY(-180deg)}
+.sisi{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2cqw;padding:3cqw;text-align:center;
+  background:linear-gradient(90deg,#0003,#0000 8%),var(--kertas);border-radius:0 8px 8px 0}
+.sisi.blk{transform:rotateY(180deg);border-radius:8px 0 0 8px;background:linear-gradient(270deg,#0003,#0000 8%),var(--kertas)}
+.sisi.sampul{background:var(--sampul);color:var(--foto);box-shadow:inset 0 0 0 1.2cqw var(--sampul),inset 0 0 0 1.5cqw var(--kertas)}
+h1,h2{font-family:'Gochi Hand',cursive;font-weight:400;line-height:1.1}
+h1{font-size:6cqw} h2{font-size:4cqw}
+p{font-size:max(11px,1.9cqw);line-height:1.6;white-space:pre-line}
+figure{position:relative;width:72%;padding:1.2cqw 1.2cqw 3cqw;background:var(--foto);box-shadow:0 4px 12px #0005;transform:rotate(-3deg)}
+.blk figure{transform:rotate(3deg)}
+figure::before{content:"";position:absolute;top:-1.4cqw;left:35%;width:30%;height:3cqw;background:var(--selotip)}
+figure img,.kosong{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.kosong{display:flex;align-items:center;justify-content:center;background:#c9a882;padding:8px;font-size:max(10px,1.6cqw)}
+nav{display:flex;gap:12px}
+button{font:1.2rem 'Gochi Hand',cursive;padding:8px 22px;border:0;border-radius:20px;background:var(--kertas);color:var(--tinta);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){.lembar,.buku{transition:none}}
+</style>
+</head>
+<body>
+<div class="wadah"><div class="buku" id="buku"></div></div>
+<nav><button id="mundur">Sebelumnya</button><button id="maju">Balik halaman</button></nav>
+<nav><button id="putar">Putar lagu</button></nav>
+<p id="namaLagu" style="color:var(--kertas);font-size:14px" aria-live="polite"></p>
+<audio id="audio"></audio>
+
+<script>
+
+const SAMPUL = { judul: "Happy 1st Monthsary", teks: "Choi Argyunxco & Yasha Endaru\n(klik untuk membuka)" };
+
+const HALAMAN = [
+  { judul: "Untuk Yasha Endaru.", teks: "Buku kecil ini tentang kisah kita.\n \nhal-hal sederhana yang perlahan menjadi cerita berharga. ada banyak kisah yang ingin aku simpan baik-baik, bukan hanya untuk dikenang, tapi juga untuk terus dilanjutkan bersamamu. semoga halaman-halaman berikutnya selalu punya cerita baru tentang kita." },
+  { judul: "Awal cerita", foto: "foto_pertama.jpeg", teks: "Dari kenalan biasa, sekarang kamu jadi orang yang paling aku sayangi. inget gak sama screenshot an ini?? chat pertama kita yang dilihat sekarang tuh kayak lucu banget hahaha." },
+  { judul: "Jawaban yang membingungkan", foto: "foto_kedua.jpeg", teks: "30 November - 01 Desember 2026." },
+  { teks: "Nah ini, yang bikin aku kepikiran nya kayak pas lagi ujian. pikiran mau bilang A tapi hati ku bilang INI JAWABANNYA B!!! iya soalnya bikin bingung sayang. kamu kayak naksir aku juga, tapi aku kayak gak yakin?? hehe. aku gamau ke-pd an pada saat itu. tapi kalau dibaca lagi sekarang, memori ini jadi lucu banget ya sayangku?? tapi kamu tau gak, bingung gini juga tetap aku bintangin karena itu yang bikin aku makin sabar nungguin cintaku terbalaskan. hehehe."},
+  { teks: "Dan disini, mungkin udah sering aku ceritain ya keadaanku pada saat ini?? disini aku bener bener ngerasa jadi orang paling bahagia di dunia. aku gapernah berani nyangka kalau seseorang yang paling indah seperti yasha endaru akan mempunyai perasaan yang sama kayak apa yang aku rasain. bahkan sampai sekarang pun, aku gapernah berhenti terus ngucapin terima kasih karena sudah memilih aku menjadi pasangan kamu untuk kedepannya. \n \naku sayang kamu, Yasha Endaru."},
+  { judul: "Hari paling bahagiaku", foto: "foto_ketiga.jpeg", teks: "01 Desember 2026." },
+  { judul: "Fotbar pertama kita", foto: "foto_keempat.jpeg", teks: "01 Desember 2026." },
+  { teks: "Inilah fotbar pertama kita, kok pertama? bukannya udah pernah foto bertiga?? TAKNAKKK. AKU GAMAU ANGGAP FOTO ITU. ini saja, berdua denganmuuu manisku sayang."},
+  { teks: "ADEKK IIH KENAPA KAMU LUCUUU SEKALIIII. kamu kan udah daridulu lucu gemas imut yaa, tapi pas Cuping tuh berasa beda bangettt. mungkin karena kamu istimewah banget di pikiran dan hatiku jadinya selucuu ini kamu dimatakuuu."},
+  { judul: "Cuping pertama kamu", foto: "foto_kelima.jpeg", teks: "15 Desember 2026." },
+  { judul: "Kamu dan cokelat", foto: "foto_keenam.jpeg", teks: "01 Januari 2027." },
+  { teks: "Buku ini warnanya cokelat, karena itu warna kesukaanmu, kayaknya karena kamu suka warna cokelat jadinya senyuman kamu semanis cokelat ya??. dan ini cokelat yang manis untuk manusia yang punya senyuman semanis cokelat ini, bahkan bisa lebih manis lagi. sebenarnya mau beliin kamu cokelat yang bisa langsung kamu makan, tapi lagi dan lagi kamu gak akan mauuu. \n \neh tapi kamu lebih suka nyemil ya sayang?? yaudah barengan sama snack snack nih HEHEHE."},
+  { teks: "Untuk kamu, manisku sayang. \n \nAku sayang kamu, aku cinta kamu, i love you, saranghae, woaini, aishiteru untuk pacarku Yasha Endaru. aku sudah memutuskan untuk terus mencintai kamu dan gak akan pernah menyia-nyiakan kesempatan yang udah kamu kasih ke aku. dan aku akan tunggu ya saat kamu sudah siap menjadi pacar ku di real life, karena mulai hari ini aku sudah memutuskan bahwa akan menjadikan hubungan kita menjadi pacaran rp yang menjadi nyata, kita akan menerobos batasan bahwa rp hanyalah rp, HEHEHE. bulan desember tahun 2026 ini menjadi salah satu bulan yang paling bahagia buat aku, alasannya cuma 1.. karena kamu rudaru ku sayang. makasih ya udah bikin desember ku jadi bahagia?? \n \nI LOVE YOU."},
+  { judul: "Ciptaan tuhan yang paling indah.", foto: "foto_ketujuh.jpeg", teks: "DESEMBER 2026."},
+  { judul: "Surat kecil", teks: "Untuk mu Yashayang ku, Rudaru ku, Dede 15 tahun ku, Kesayangan ku, Cintaku, Manisku sayang, Yasha Endaru tersayang ku... \n \nlagi dan lagi, aku mau bilang terima kasih sudah hadir di hidupku yaa. Semoga masih banyak monthsary yang bisa kita rayakan bersama. mari kita terus menjaga hubungan lucu ini." },
+  { teks: "pas aku denger cerita kamu sama si 'dia' yang udah pdkt-an berbulan-bulan sama kamu, aku makin bersyukur dan makin berterima kasih sama kamu karena udah berani ngambil kesempatan buat lebih milih aku yang baru kenal sama kamu semingguan waktu itu. mungkin terdengar sederhana, tapi buat aku, keputusan kamu waktu itu jadi salah satu hal paling berharga yang pernah aku dapetin. aku nggak tahu apa yang bikin kamu akhirnya yakin buat milih aku, tapi aku harap kamu nggak pernah nyesel udah ngasih kesempatan itu. aku bakal terus berusaha jadi seseorang yang bisa bikin kamu merasa kalau pilihan kamu waktu itu nggak pernah salah."}
+];
+
+const PENUTUP = { judul: "Bersambung…", teks: "sampai jumpa di kejutan monthsary berikutnya yashayang ku." };
+
+const LAGU = "lagu.mp3";
+
+
+const isi = [...HALAMAN];
+if (isi.length % 2) isi.push({ judul: "", teks: "" });
+const semua = [{ ...SAMPUL, sampul: true }, ...isi, { ...PENUTUP, sampul: true }];
+
+function el(tag, kelas, teks) {
+  const e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks) e.textContent = teks;
+  return e;
+}
+
+function buatSisi(d, belakang) {
+  const s = el("div", "sisi" + (belakang ? " blk" : "") + (d.sampul ? " sampul" : ""));
+  if (d.judul) s.append(el(d.sampul ? "h1" : "h2", "", d.judul));
+  if (d.foto) {
+    const bingkai = el("figure"), img = el("img");
+    img.alt = d.judul;
+    img.onerror = () => img.replaceWith(el("div", "kosong", "Taruh fotomu di " + d.foto));
+    img.src = d.foto;
+    bingkai.append(img);
+    s.append(bingkai);
+  }
+  s.append(el("p", "", d.teks));
+  return s;
+}
+
+const buku = document.getElementById("buku");
+const mundur = document.getElementById("mundur");
+const maju = document.getElementById("maju");
+const lembar = [];
+let posisi = 0;
+
+for (let i = 0; i < semua.length; i += 2) {
+  const l = el("div", "lembar");
+  l.append(buatSisi(semua[i]), buatSisi(semua[i + 1], true));
+  l.onclick = () => ke(l.classList.contains("balik") ? posisi - 1 : posisi + 1);
+  buku.append(l);
+  lembar.push(l);
+}
+
+function atur(bergerak) {
+  lembar.forEach((l, i) => {
+    l.classList.toggle("balik", i < posisi);
+    l.style.zIndex = i === bergerak ? 99 : i < posisi ? i + 1 : lembar.length - i;
+  });
+  buku.classList.toggle("depan", posisi === 0);
+  buku.classList.toggle("belakang", posisi === lembar.length);
+  mundur.disabled = posisi === 0;
+  maju.disabled = posisi === lembar.length;
+}
+
+function ke(baru) {
+  if (baru < 0 || baru > lembar.length) return;
+  const bergerak = Math.min(posisi, baru);
+  posisi = baru;
+  atur(bergerak);
+}
+
+mundur.onclick = () => ke(posisi - 1);
+maju.onclick = () => ke(posisi + 1);
+document.onkeydown = e => {
+  if (e.key === "ArrowRight") ke(posisi + 1);
+  if (e.key === "ArrowLeft") ke(posisi - 1);
+};
+atur();
+
+const audio = document.getElementById("audio");
+const putar = document.getElementById("putar");
+const namaLagu = document.getElementById("namaLagu");
+audio.src = LAGU;
+audio.loop = true;
+
+function mainkan() {
+  audio.play().catch(() => {
+    namaLagu.textContent = "Lagu belum bisa diputar, cek file " + LAGU;
+  });
+}
+putar.onclick = () => {
+  if (!audio.paused) return audio.pause();
+  namaLagu.textContent = "";
+  mainkan();
+};
+audio.onplay = () => putar.textContent = "Jeda lagu";
+audio.onpause = () => putar.textContent = "Putar lagu";
+</script>
+</body>
+</html>
